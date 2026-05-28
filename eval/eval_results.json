@@ -1,0 +1,37 @@
+{
+  "faithfulness": 1.0,
+  "answer_relevancy": 0.8,
+  "num_questions": 5,
+  "details": [
+    {
+      "question": "What is the Commercial and Industrial Property Tax rate?",
+      "answer": "The Commercial and Industrial Property Tax rate is set at a flat one per cent of the property's unimproved land value.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "question": "When did the Commercial and Industrial Property Tax reform commence?",
+      "answer": "The Commercial and Industrial Property Tax reform commenced on 1 July 2024.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.0
+    },
+    {
+      "question": "What is the absentee owner surcharge rate in Victoria from 2024?",
+      "answer": "The absentee owner surcharge rate in Victoria from 2024 is 4%.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "question": "What is the Vacant Residential Land Tax rate?",
+      "answer": "The Vacant Residential Land Tax (VRLT) rate is 1% per annum in the first year, 2% in the second year, and 3% in the third and subsequent years of vacancy.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    },
+    {
+      "question": "What is the Foreign Purchaser Additional Duty rate in Victoria?",
+      "answer": "The Foreign Purchaser Additional Duty rate in Victoria is an additional 8% on top of the standard duty rate of 6.5%.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0
+    }
+  ]
+}
