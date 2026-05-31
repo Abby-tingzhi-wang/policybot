@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolicyBot — AI Policy Document Assistant</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: #1a1a2e;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        header .logo {
+            font-size: 24px;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #a0a0b0;
+            margin-top: 2px;
+        }
+
+        header .status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #a0a0b0;
+        }
+
+        header .status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+
+        /* Main layout */
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* Upload area */
+        .upload-area {
+            border: 2px dashed #d0d0d0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .upload-area:hover {
+            border-color: #1a1a2e;
+            color: #1a1a2e;
+            background: #f8f8ff;
+        }
+
+        .upload-area .upload-icon { font-size: 28px; margin-bottom: 8px; }
+
+        #file-input { display: none; }
+
+        .upload-status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #666;
+            min-height: 20px;
+        }
+
+        /* Sample questions */
+        .sample-questions { display: flex; flex-direction: column; gap: 8px; }
+
+        .sample-q {
+            padding: 10px 12px;
+            background: #f5f5ff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            line-height: 1.4;
+        }
+
+        .sample-q:hover {
+            background: #ebebff;
+            border-color: #1a1a2e;
+            color: #1a1a2e;
+        }
+
+        /* Chat area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Welcome message */
+        .welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .welcome .welcome-icon { font-size: 48px; margin-bottom: 16px; }
+        .welcome h2 { font-size: 20px; color: #333; margin-bottom: 8px; }
+        .welcome p { font-size: 14px; line-height: 1.6; }
+
+        /* Message bubbles */
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+        }
+
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .message.bot { align-self: flex-start; }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar { background: #1a1a2e; }
+        .message.bot .avatar { background: #f0f0f0; }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message.user .bubble {
+            background: #1a1a2e;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .bubble {
+            background: #f5f5f5;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Sources */
+        .sources {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #fffbeb;
+            border-left: 3px solid #f59e0b;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .sources strong { color: #444; }
+
+        /* Security flag */
+        .flagged {
+            background: #fff0f0;
+            border-left: 3px solid #ef4444;
+        }
+
+        /* Typing indicator */
+        .typing .bubble {
+            background: #f5f5f5;
+            padding: 16px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #aaa;
+            animation: bounce 1.2s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        /* Input area */
+        .input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        #question-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        #question-input:focus { border-color: #1a1a2e; }
+
+        #send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #1a1a2e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        #send-btn:hover { background: #2d2d4e; }
+        #send-btn:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🤖</div>
+    <div>
+        <h1>PolicyBot</h1>
+        <p>RAG-powered AI Document Assistant</p>
+    </div>
+    <div class="status">
+        <div class="dot"></div>
+        <span>Connected</span>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="card">
+            <h3>📄 Upload Document</h3>
+            <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon">📁</div>
+                <div>Click to upload PDF</div>
+                <div style="font-size: 12px; margin-top: 4px;">Policy documents, regulations, guides</div>
+            </div>
+            <input type="file" id="file-input" accept=".pdf" onchange="uploadFile(this)">
+            <div class="upload-status" id="upload-status"></div>
+        </div>
+
+        <div class="card">
+            <h3>💡 Sample Questions</h3>
+            <div class="sample-questions">
+            <div class="sample-q" onclick="askSample(this)">What is the Commercial and Industrial Property Tax rate?</div>
+            <div class="sample-q" onclick="askSample(this)">How does negative gearing work in Australia?</div>
+            <div class="sample-q" onclick="askSample(this)">What is the absentee owner surcharge in Victoria?</div>
+            <div class="sample-q" onclick="askSample(this)">What renter protections does Victoria's Housing Statement introduce?</div>
+            <div class="sample-q" onclick="askSample(this)">What is the Vacant Residential Land Tax rate?</div>
+            <div class="sample-q" onclick="askSample(this)">How does the Home Guarantee Scheme work?</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-area">
+        <div class="messages" id="messages">
+            <div class="welcome">
+                <div class="welcome-icon">📋</div>
+                <h2>Welcome to PolicyBot</h2>
+                <p>Ask me questions about <strong>Victorian property tax, housing policy, and investment regulations</strong>.<br>
+                I'll search across the loaded documents and provide cited answers.</p>
+                <div style="margin-top: 20px; text-align: left; background: #f9f9f9; border-radius: 8px; padding: 16px; font-size: 13px; color: #555; line-height: 1.8;">
+                    <strong style="color: #333;">📚 Loaded documents cover:</strong><br>
+                    • Victoria Property Taxes Guide 2026 (LPLC)<br>
+                    • Commercial & Industrial Property Tax Reform<br>
+                    • Victoria's Housing Statement 2024–2034<br>
+                    • Navigating Victoria's Tax (Savills 2024)<br>
+                    • Rental Properties Guide 2025<br>
+                    • Negative Gearing & Capital Gains Tax<br>
+                    • Home Guarantee Scheme Report 2024–25<br>
+                    • RBA Annual Report 2025<br>
+                    • Federal Budget Overview 2026–27
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <textarea
+                id="question-input"
+                placeholder="Ask a question about your policy documents..."
+                rows="1"
+                onkeydown="handleKey(event)"
+                oninput="autoResize(this)"
+            ></textarea>
+            <button id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function handleKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    }
+
+    function askSample(el) {
+        document.getElementById('question-input').value = el.textContent;
+        sendMessage();
+    }
+
+    function addMessage(role, content, sources = [], flagged = false) {
+        const messages = document.getElementById('messages');
+
+        // Remove welcome message
+        const welcome = messages.querySelector('.welcome');
+        if (welcome) welcome.remove();
+
+        const div = document.createElement('div');
+        div.className = `message ${role}`;
+
+        const avatar = role === 'user' ? '👤' : '🤖';
+
+        let sourcesHtml = '';
+        if (sources.length > 0) {
+            sourcesHtml = `<div class="sources ${flagged ? 'flagged' : ''}">
+                <strong>📚 Sources:</strong> ${sources.join(', ')}
+            </div>`;
+        }
+
+        if (flagged) {
+            sourcesHtml = `<div class="sources flagged"><strong>🚨 Security:</strong> This message was flagged.</div>`;
+        }
+
+        div.innerHTML = `
+            <div class="avatar">${avatar}</div>
+            <div>
+                <div class="bubble">${content}</div>
+                ${sourcesHtml}
+            </div>
+        `;
+
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+        return div;
+    }
+
+    function addTyping() {
+        const messages = document.getElementById('messages');
+        const div = document.createElement('div');
+        div.className = 'message bot typing';
+        div.id = 'typing-indicator';
+        div.innerHTML = `
+            <div class="avatar">🤖</div>
+            <div class="bubble">
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        `;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function removeTyping() {
+        const typing = document.getElementById('typing-indicator');
+        if (typing) typing.remove();
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('question-input');
+        const question = input.value.trim();
+        if (!question) return;
+
+        const btn = document.getElementById('send-btn');
+        btn.disabled = true;
+        input.value = '';
+        input.style.height = 'auto';
+
+        addMessage('user', question);
+        addTyping();
+
+        try {
+            const response = await fetch(`${API_URL}/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question })
+            });
+
+            const data = await response.json();
+            removeTyping();
+            addMessage('bot', data.answer, data.sources, data.flagged);
+        } catch (err) {
+            removeTyping();
+            addMessage('bot', '❌ Could not connect to PolicyBot server. Make sure the API is running.');
+        }
+
+        btn.disabled = false;
+        input.focus();
+    }
+
+    async function uploadFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const status = document.getElementById('upload-status');
+        status.textContent = '⏳ Uploading...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch(`${API_URL}/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            status.textContent = `✅ ${data.message}`;
+        } catch (err) {
+            status.textContent = '❌ Upload failed. Is the server running?';
+        }
+
+        input.value = '';
+    }
+</script>
+
+</body>
+</html>

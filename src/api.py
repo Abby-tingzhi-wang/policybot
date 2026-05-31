@@ -17,6 +17,14 @@ from security import check_prompt_injection, redact_pii, log_request
 load_dotenv()
 
 app = FastAPI(title="PolicyBot API", version="1.0.0")
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 DOCS_DIR = "./docs"
 Path(DOCS_DIR).mkdir(exist_ok=True)
