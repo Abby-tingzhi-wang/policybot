@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  policybot:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./chroma_db:/app/chroma_db
+      - ./eval:/app/eval
+      - ./audit_log.jsonl:/app/audit_log.jsonl
+    env_file:
+      - .env
+    restart: unless-stopped
